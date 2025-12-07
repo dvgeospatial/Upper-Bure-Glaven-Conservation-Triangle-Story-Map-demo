@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Combined Story Map & Leaflet Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <script type="application/json" id="storymap-config">
+  {
+    "backgroundImageSource": "",
+    "backgroundColor": "#ffffff",
+
+    "title_banner_image": "https://github.com/dvgeospatial/hedgerowMarathon/raw/main/IMAGES/IMG_20240616_155838_1.jpg",
+
+    "title_text": "Upper Bure & Glaven Conservation Triangle",
+    "title_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "title_size": 42,
+    "title_weight": 700,
+    "title_style": "normal",
+    "title_align": "center",
+
+    "sub_title_text": "Working Together to Improve Norfolk's Wildlife",
+    "sub_title_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "sub_title_size": 32,
+    "sub_title_weight": 400,
+    "sub_title_style": "italic",
+    "sub_title_align": "center",
+
+    "credit_text": "wisefrog",
+    "credit_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "credit_size": 14,
+    "credit_weight": 400,
+    "credit_style": "normal",
+    "credit_align": "center",
+
+    "date_text": "December 2025",
+    "date_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "date_size": 14,
+    "date_weight": 400,
+    "date_style": "normal",
+    "date_align": "center",
+
+    "chapters": [
+      {
+        "chapterText": "Felbeck Trust is managed by a body of Trustees who are responsible for the day to day running of the charity. The Trustees raise the funds necessary to maintain and progress the project sites, co-ordinate the species surveys and practical works.",
+        "chapterTextFont": "Georgia, serif",
+        "chapterTextSize": 18,
+        "chapterTextWeight": 600,
+        "chapterTextStyle": "normal",
+        "chapterTextColour": "#000000",
+        "chapterBoxJustification": "left",
+        "chapterBoxBackgroundColour": "#ffffff",
+        "chapterBoxOutline": false,
+        "chapterImage": "https://static.wixstatic.com/media/9e9748_5307ac3031c641dca550a485e53a988b~mv2.jpg/v1/fill/w_420,h_314,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/image2.jpg",
+        "chapterImagePosition": "right",
+        "chapterImageWidth": "50%",
+        "chapterSpacer": 10
+      },
+      {
+        "chapterText": "Helping to restore and improve the Norfolk countryside for the benefit of wildlife and to provide places of peaceful enjoyment for local communities and visitors alike.",
+        "chapterTextFont": "Georgia, serif",
+        "chapterTextSize": 18,
+        "chapterTextWeight": 600,
+        "chapterTextStyle": "normal",
+        "chapterTextColour": "#000000",
+        "chapterBoxJustification": "right",
+        "chapterBoxBackgroundColour": "#ffffff",
+        "chapterBoxOutline": false,
+        "chapterImage": "https://static.wixstatic.com/media/9e9748_deeddae7fbda46ca97ceea9f846de3b8~mv2.jpg/v1/fill/w_424,h_284,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/Sunshine%2520in%2520Sustead_edited.jpg",
+        "chapterImagePosition": "left",
+        "chapterImageWidth": "50%",
+        "chapterSpacer": 10
+      },
+      {
+        "chapterText": "You can get involved with Felbeck Trust and play a part in improving Norfolk's wildlife habitats. Felbeck Trust encourages participation in practical conservation on their sites.",
+        "chapterTextFont": "Georgia, serif",
+        "chapterTextSize": 18,
+        "chapterTextWeight": 600,
+        "chapterTextStyle": "normal",
+        "chapterTextColour": "#000000",
+        "chapterBoxJustification": "left",
+        "chapterBoxBackgroundColour": "#ffffff",
+        "chapterBoxOutline": false,
+        "chapterImage": "https://static.wixstatic.com/media/9e9748_c58dcc82fffa4f66b97b64e5ba54073e~mv2.jpeg/v1/fill/w_590,h_422,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_c58dcc82fffa4f66b97b64e5ba54073e~mv2.jpeg",
+        "chapterImagePosition": "right",
+        "chapterImageWidth": "50%",
+        "chapterSpacer": 10
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #222;
+      background: #ffffff;
+      line-height: 1.6;
+    }
+
+    /* --- ORIGINAL STORY MAP STYLES --- */
+
+    .bg-image {
+      position: fixed;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      z-index: -2;
+    }
+
+    .bg-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+    }
+
+    .page {
+      min-height: 200vh;
+    }
+
+    .story-block {
+      position: relative;
+      padding-bottom: 4rem;
+    }
+
+    .cards-container {
+      position: relative;
+      padding: 6rem 1.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* TITLE BANNER */
+
+    .title-banner {
+      position: relative;
+      width: 100%;
+      color: #ffffff;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .title-banner__image {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+
+    .title-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      padding: 3rem 8vw 2.5rem;
+      background: transparent;
+    }
+
+    .title-line {
+      width: 100%;
+    }
+
+    .title-line--main {
+      margin-bottom: 0.25rem;
+    }
+
+    .title-line--sub {
+      margin-bottom: 0.75rem;
+    }
+
+    .title-line--credit,
+    .title-line--date {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    /* ROW LAYOUT */
+
+    .chapter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 4rem;
+      gap: 3rem;
+    }
+
+    .scroll-element {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+    .scroll-element.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card {
+      padding: 1.75rem;
+      max-width: 520px;
+      background-color: #083623;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      color: #ffffff;
+    }
+
+    .chapter-img {
+      display: block;
+      height: auto;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .justify-left { justify-content: flex-start; }
+    .justify-center { justify-content: center; }
+    .justify-right { justify-content: flex-end; }
+    .justify-between { justify-content: space-between; }
+
+    .scroll-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      background: rgba(5, 20, 14, 0.86);
+      color: #fdfefc;
+      pointer-events: none;
+      opacity: 0.8;
+      z-index: 10;
+    }
+
+    @media (max-width: 850px) {
+      .title-overlay {
+        padding: 2.5rem 1.5rem 2rem;
+      }
+      .chapter-row {
+        flex-direction: column !important;
+        gap: 1.5rem;
+      }
+      .card, .chapter-img {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+      }
+      .cards-container {
+        padding: 4rem 1.25rem 6rem;
+      }
+    }
+
+    /* --- NEW LEAFLET APP STYLES --- */
+
+    .app-section {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      background: #f5f5f5;
+      border-top: 1px solid #ddd;
+    }
+
+    .app {
+      display: flex;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .narrative {
+      width: 40%;
+      max-width: 520px;
+      min-width: 320px;
+      overflow-y: auto;
+      padding: 1.5rem 1.5rem 3rem;
+      background: #ffffff;
+      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      position: relative;
+      z-index: 2;
+    }
+    .narrative::-webkit-scrollbar {
+      display: none;
+    }
+
+    .narrative-header {
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 0.75rem;
+    }
+    .narrative-header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.6rem;
+      color: #222;
+    }
+    .narrative-header p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    .thumbnail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1rem 0 1.5rem;
+    }
+    .thumbnail {
+      cursor: pointer;
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+      padding: 0;
+    }
+    .thumbnail:hover {
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      transform: translateY(-2px);
+    }
+    .thumbnail-image {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-size: cover;
+      background-position: center;
+      background-color: #ddd;
+      flex-shrink: 0;
+    }
+    .thumbnail-meta {
+      padding: 0.4rem 0.5rem 0.6rem;
+      text-align: left;
+    }
+    .thumbnail-keystone {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 0.2rem;
+    }
+    .thumbnail-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #222;
+    }
+
+    .chapter-detail {
+      display: none;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 1rem;
+    }
+    .chapter-detail.active {
+      display: block;
+    }
+    .chapter-detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .chapter-detail-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+      color: #222;
+    }
+    .chapter-detail-close {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      border: 1px solid #ccc;
+      background: #f7f7f7;
+      cursor: pointer;
+      color: #333;
+    }
+    .chapter-detail-close:hover {
+      background: #eee;
+    }
+    .chapter-detail-image {
+      width: 100%;
+      height: 320px;
+      background-size: cover;
+      background-position: center;
+      background-color: #ddd;
+      margin-bottom: 0.75rem;
+    }
+    .chapter-detail p {
+      margin: 0 0 0.5rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      color: #333;
+    }
+
+    #map {
+      flex: 1;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .leaflet-marker-icon.marker-red { filter: hue-rotate(330deg) saturate(1.4); }
+    .leaflet-marker-icon.marker-green { filter: hue-rotate(90deg) saturate(1.4); }
+    .leaflet-marker-icon.marker-blue { filter: hue-rotate(220deg) saturate(1.4); }
+    .leaflet-marker-icon.marker-default { filter: none; }
+
+    @media (max-width: 800px) {
+      .app {
+        flex-direction: column;
+      }
+      .narrative {
+        width: 100%;
+        max-width: none;
+        height: 45vh;
+      }
+      #map {
+        height: 55vh;
+      }
+      .thumbnail-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-image"></div>
+  <div class="bg-vignette"></div>
+
+  <main class="page">
+    <section class="story-block">
+      <div class="cards-container"></div>
+      <div class="scroll-hint">Scroll to explore</div>
+    </section>
+
+    <section class="app-section" id="map-tour">
+      <div class="app">
+        <aside class="narrative" id="narrative">
+          <header class="narrative-header">
+            <h1>Demo Story Map</h1>
+            <p>
+              A simple scrolling story with placeholder text, images, markers, and a Leaflet map.
+            </p>
+          </header>
+
+          <div id="thumbnail-container">
+            <div id="thumbnail-grid" class="thumbnail-grid"></div>
+            <section id="chapter-detail" class="chapter-detail" aria-live="polite"></section>
+          </div>
+        </aside>
+        <div id="map"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+
+  <script>
+    function buildTitleBanner(config) {
+      const hasAnyTitle =
+        config.title_banner_image ||
+        config.title_text ||
+        config.sub_title_text ||
+        config.credit_text ||
+        config.date_text;
+
+      if (!hasAnyTitle) return;
+
+      const mainEl = document.querySelector("main.page");
+      if (!mainEl) return;
+
+      const banner = document.createElement("header");
+      banner.className = "title-banner";
+
+      if (config.title_banner_image) {
+        const img = document.createElement("img");
+        img.src = config.title_banner_image;
+        img.className = "title-banner__image";
+        banner.appendChild(img);
+      }
+
+      const overlay = document.createElement("div");
+      overlay.className = "title-overlay";
+
+      const makeLine = (baseKey, extraClass) => {
+        const textKey = baseKey + "_text";
+        const fontKey = baseKey + "_font";
+        const sizeKey = baseKey + "_size";
+        const weightKey = baseKey + "_weight";
+        const styleKey = baseKey + "_style";
+        const alignKey = baseKey + "_align";
+
+        const text = config[textKey];
+        if (!text) return null;
+
+        const line = document.createElement("div");
+        line.className = ("title-line " + (extraClass || "")).trim();
+        line.textContent = text;
+
+        if (config[fontKey]) line.style.fontFamily = config[fontKey];
+        if (config[sizeKey]) line.style.fontSize = config[sizeKey] + "px";
+        if (config[weightKey]) line.style.fontWeight = String(config[weightKey]);
+        if (config[styleKey]) line.style.fontStyle = config[styleKey];
+        if (config[alignKey]) line.style.textAlign = config[alignKey];
+        else line.style.textAlign = "left";
+
+        return line;
+      };
+
+      const mainLine = makeLine("title", "title-line--main");
+      const subLine = makeLine("sub_title", "title-line--sub");
+      const creditLine = makeLine("credit", "title-line--credit");
+      const dateLine = makeLine("date", "title-line--date");
+
+      [mainLine, subLine, creditLine, dateLine].forEach(function(ln) {
+        if (ln) overlay.appendChild(ln);
+      });
+
+      banner.appendChild(overlay);
+      document.body.insertBefore(banner, mainEl);
+    }
+
+    function initStoryMap() {
+      try {
+        var configScript = document.getElementById("storymap-config");
+        var config = JSON.parse(configScript.textContent);
+
+        buildTitleBanner(config);
+
+        var bg = document.querySelector(".bg-image");
+        var vignette = document.querySelector(".bg-vignette");
+
+        if (bg) {
+          if (config.backgroundImageSource) {
+            bg.style.backgroundImage = 'url("' + config.backgroundImageSource + '")';
+            bg.style.filter = "none";
+            bg.style.transform = "none";
+            if (vignette) vignette.style.background = "transparent";
+          } else if (config.backgroundColor) {
+            bg.style.backgroundImage = "none";
+            bg.style.backgroundColor = config.backgroundColor;
+            bg.style.filter = "none";
+            bg.style.transform = "none";
+            if (vignette) vignette.style.background = "transparent";
+          }
+        }
+
+        var container = document.querySelector(".cards-container");
+        if (!container) return;
+
+        var chapters = Array.isArray(config.chapters) ? config.chapters : [];
+
+        chapters.forEach(function(ch) {
+          var row = document.createElement("div");
+          row.className = "chapter-row";
+
+          var spacer = (typeof ch.chapterSpacer === "number") ? ch.chapterSpacer : 16;
+          row.style.marginBottom = spacer + "rem";
+
+          var card = null;
+          if (ch.chapterText) {
+            card = document.createElement("article");
+            card.className = "card scroll-element";
+
+            var boxBg = ch.chapterBoxBackgroundColour;
+            if (boxBg) card.style.backgroundColor = boxBg;
+
+            if (ch.chapterBoxOutline === true) {
+              card.style.border = "1px solid rgba(0, 0, 0, 0.4)";
+            } else if (ch.chapterBoxOutline === false) {
+              card.style.border = "none";
+            } else {
+              card.style.border = "1px solid rgba(0, 0, 0, 0.4)";
+            }
+
+            if (ch.chapterTextFont) card.style.fontFamily = ch.chapterTextFont;
+            if (ch.chapterTextSize) card.style.fontSize = ch.chapterTextSize + "px";
+            if (ch.chapterTextWeight) card.style.fontWeight = String(ch.chapterTextWeight);
+            if (ch.chapterTextStyle) card.style.fontStyle = ch.chapterTextStyle;
+
+            if (ch.chapterTextColour) card.style.color = ch.chapterTextColour;
+
+            if (ch.chapterTextFontSize && !ch.chapterTextSize) {
+              card.style.fontSize = ch.chapterTextFontSize + "pt";
+            }
+
+            var body = document.createElement("p");
+            body.textContent = ch.chapterText;
+            card.appendChild(body);
+          }
+
+          var img = null;
+          if (ch.chapterImage) {
+            img = document.createElement("img");
+            img.src = ch.chapterImage;
+            img.className = "chapter-img scroll-element";
+            img.style.width = ch.chapterImageWidth || "100%";
+            img.style.maxWidth = "100%";
+          }
+
+          var imgPos = (ch.chapterImagePosition || "center").toLowerCase();
+          var textJustify = (ch.chapterBoxJustification || "left").toLowerCase();
+
+          if (card && img) {
+            row.classList.add("justify-between");
+
+            if (imgPos === "right") {
+              row.appendChild(card);
+              row.appendChild(img);
+            } else if (imgPos === "left") {
+              row.appendChild(img);
+              row.appendChild(card);
+            } else {
+              row.style.flexDirection = "column";
+              row.appendChild(img);
+              row.appendChild(card);
+            }
+          } else if (!card && img) {
+            row.appendChild(img);
+            if (imgPos === "center") row.classList.add("justify-center");
+            else if (imgPos === "right") row.classList.add("justify-right");
+            else row.classList.add("justify-left");
+          } else if (card && !img) {
+            row.appendChild(card);
+            if (textJustify === "center") row.classList.add("justify-center");
+            else if (textJustify === "right") row.classList.add("justify-right");
+            else row.classList.add("justify-left");
+          }
+
+          container.appendChild(row);
+        });
+
+        var scrollElements = document.querySelectorAll(".scroll-element");
+        if (window.IntersectionObserver) {
+          var observer = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+              }
+            });
+          }, { threshold: 0.15 });
+          scrollElements.forEach(function(el) { observer.observe(el); });
+        } else {
+          scrollElements.forEach(function(el) {
+            el.classList.add("is-visible");
+          });
+        }
+
+        var scrollHint = document.querySelector(".scroll-hint");
+        var hintHidden = false;
+        function hideHint() {
+          if (hintHidden) return;
+          hintHidden = true;
+          if (scrollHint) {
+            scrollHint.style.opacity = "0";
+            scrollHint.style.transition = "opacity 0.4s ease-out";
+            setTimeout(function() {
+              scrollHint.style.display = "none";
+            }, 450);
+          }
+          window.removeEventListener("scroll", hideHint);
+        }
+        window.addEventListener("scroll", hideHint, { passive: true });
+      } catch (err) {
+        console.error("Error loading story map:", err);
+      }
+    }
+
+    function initLeafletApp() {
+      var storyConfig = {
+        title: "Upper Bure & Glaven Conservation Triangle map tour - conceptual demo",
+        subtitle:
+          "A simple scrolling story map tour: geo-located points on a dynamic map, each associated with media comprising of image and text.",
+        mapDefaults: {
+          center: [52.90052, 1.21605],
+          zoom: 13
+        },
+        chapters: [
+          {
+            id: "chapter1",
+            keystone: "",
+            title: "West Beckham Old Allotments",
+            imageUrl: "https://static.wixstatic.com/media/9e9748_deeddae7fbda46ca97ceea9f846de3b8~mv2.jpg/v1/fill/w_424,h_284,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/Sunshine%2520in%2520Sustead_edited.jpg",
+            paragraphs: [
+              "This former allotment and daffodil field is being restored to wildflower meadow, boundary hedges are being gapped up and native trees are being planted. The reserve is part of the RSPB's Operation Turtle Dove project, intended to help reverse the decline of Turtle Dove.",
+              "Photo credit:"
+            ],
+            lat: 52.919719,
+            lng: 1.176653,
+            zoom: 18,
+            markerLabel: "West Beckham Old Allotments"
+          },
+          {
+            id: "chapter2",
+            keystone: "",
+            title: "West Beckham Green",
+            imageUrl: "https://static.wixstatic.com/media/9e9748_b3a4b28511744d6ab53100019c0b4c18~mv2.jpg/v1/fill/w_590,h_332,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_b3a4b28511744d6ab53100019c0b4c18~mv2.jpg",
+            paragraphs: [
+              "This site, designated as a village green, is located close to Sheringham Park. It comprises open woodland, including several mature Oaks, with areas of scrub and Bracken and dense leaf litter in places.",
+              "Photo credit:"
+            ],
+            lat: 52.92162,
+            lng: 1.179957,
+            zoom: 18,
+            markerLabel: "West Beckham Green"
+          },
+          {
+            id: "chapter3",
+            keystone: "",
+            title: "East Beckham Common",
+            imageUrl: "https://static.wixstatic.com/media/9e9748_3382493697084190b72978dd8c810fe4~mv2_d_2592_1936_s_2.jpg/v1/fill/w_419,h_312,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_0579.jpg",
+            paragraphs: [
+              "This gently sloping site lies to the south of the village of East Beckham and consists of a public footpath with broad margins to either side, mixed mature trees and hedges, scrub and small patches of open grassland.",
+              "Photo credit:"
+            ],
+            lat: 52.91131,
+            lng: 1.208013,
+            zoom: 18,
+            markerLabel: "East Beckham Common"
+          },
+          {
+            id: "chapter4",
+            keystone: "",
+            title: "Spurrell's Wood",
+            imageUrl: "https://static.wixstatic.com/media/9e9748_674ae48780ac4e3fafcc2d5585a5ed28~mv2.jpg/v1/fill/w_590,h_332,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_674ae48780ac4e3fafcc2d5585a5ed28~mv2.jpg",
+            paragraphs: [
+              "Spurrell's Wood is an area of Hazel coppices, Hornbeam and other native trees planted during the 1990s, surrounded by ancient boundary trees with Gur Beck running through it.",
+              "Photo credit:"
+            ],
+            lat: 52.88857,
+            lng: 1.24673,
+            zoom: 18,
+            markerLabel: "Spurrell's Wood"
+          },
+          {
+            id: "chapter5",
+            keystone: "",
+            title: "Aylmerton Surveyor's Allotment",
+            imageUrl: "https://static.wixstatic.com/media/9e9748_daa2ec975be54fde8e4f23fc8d05f412~mv2_d_3058_2293_s_2.jpeg/v1/fill/w_419,h_312,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_2503.jpeg",
+            paragraphs: [
+              "Aylmerton No 2 Surveyor's Allotment includes mature and younger established trees planted under a Woodland Management Scheme. Felbeck Trust began habitat management in 2024.",
+              "Photo credit:"
+            ],
+            lat: 52.92194,
+            lng: 1.22646,
+            zoom: 18,
+            markerLabel: "Aylmerton Surveyor's Allotment"
+          }
+        ]
+      };
+
+      var narrativeEl = document.getElementById("narrative");
+      var headerTitleEl = narrativeEl.querySelector(".narrative-header h1");
+      var headerSubtitleEl = narrativeEl.querySelector(".narrative-header p");
+      if (headerTitleEl) headerTitleEl.textContent = storyConfig.title;
+      if (headerSubtitleEl) headerSubtitleEl.textContent = storyConfig.subtitle;
+
+      var thumbnailGridEl = document.getElementById("thumbnail-grid");
+      var chapterDetailEl = document.getElementById("chapter-detail");
+
+      storyConfig.chapters.forEach(function(cfg) {
+        var thumb = document.createElement("button");
+        thumb.className = "thumbnail";
+        thumb.type = "button";
+        thumb.setAttribute("data-chapter-id", cfg.id);
+
+        var imgDiv = document.createElement("div");
+        imgDiv.className = "thumbnail-image";
+        imgDiv.style.backgroundImage = "url('" + cfg.imageUrl + "')";
+        thumb.appendChild(imgDiv);
+
+        var meta = document.createElement("div");
+        meta.className = "thumbnail-meta";
+
+        var ks = document.createElement("div");
+        ks.className = "thumbnail-keystone";
+        ks.textContent = cfg.keystone;
+        meta.appendChild(ks);
+
+        var title = document.createElement("div");
+        title.className = "thumbnail-title";
+        title.textContent = cfg.title;
+        meta.appendChild(title);
+
+        thumb.appendChild(meta);
+        thumbnailGridEl.appendChild(thumb);
+      });
+
+      var chapters = {};
+      storyConfig.chapters.forEach(function(cfg) {
+        chapters[cfg.id] = {
+          center: [cfg.lat, cfg.lng],
+          zoom: cfg.zoom,
+          label: cfg.markerLabel,
+          keystone: cfg.keystone
+        };
+      });
+
+      var map = L.map("map", {
+        center: storyConfig.mapDefaults.center,
+        zoom: storyConfig.mapDefaults.zoom,
+        scrollWheelZoom: false,
+        preferCanvas: true
+      });
+
+      var mapContainer = document.getElementById("map");
+      mapContainer.addEventListener("wheel", function(event) {
+        narrativeEl.scrollTop += event.deltaY;
+      });
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19
+      }).addTo(map);
+
+      // --- START MASK LAYER IMPLEMENTATION ---
+      
+      // Create custom pane for the mask
+      map.createPane('maskPane');
+      map.getPane('maskPane').style.zIndex = 450; // High z-index to sit on top
+
+      // Define data URL for the boundary (needed to calculate the mask)
+      const boundaryUrl = 'https://firebasestorage.googleapis.com/v0/b/naturecitynorwich.firebasestorage.app/o/Assets%2FUpper%20Bure%20Conservation%20Triangle.geojson?alt=media&token=3a806326-ab79-4317-a2ad-7e5804628a25';
+
+      // Fetch the boundary and create the mask
+      fetch(boundaryUrl)
+        .then(function(response) {
+            if (!response.ok) throw new Error("HTTP error " + response.status);
+            return response.json();
+        })
+        .then(function(geoJsonData) {
+            let boundaryFeature;
+            if (geoJsonData.type === "FeatureCollection") {
+                if (!geoJsonData.features || geoJsonData.features.length === 0) {
+                    throw new Error("No features returned in GeoJSON FeatureCollection.");
+                }
+                boundaryFeature = geoJsonData.features[0];
+            } else if (geoJsonData.type === "Feature") {
+                boundaryFeature = geoJsonData;
+            } else {
+                throw new Error("GeoJSON data is not a valid Feature or FeatureCollection.");
+            }
+
+            const boundaryGeom = boundaryFeature.geometry;
+            if (!boundaryGeom) {
+                throw new Error("No geometry found in the GeoJSON feature.");
+            }
+
+            // --- MASK CREATION ---
+            const worldRectangle = [[-180, -90], [-180, 90], [180, 90], [180, -90], [-180, -90]];
+            let maskPolygons;
+
+            if (boundaryGeom.type === 'Polygon') {
+                maskPolygons = [boundaryGeom.coordinates];
+            } else if (boundaryGeom.type === 'MultiPolygon') {
+                maskPolygons = boundaryGeom.coordinates;
+            } else {
+                throw new Error("Unsupported geometry type for mask: " + boundaryGeom.type);
+            }
+            
+            const invertedMaskGeoJson = {
+                type: "Feature",
+                geometry: {
+                    type: "MultiPolygon",
+                    coordinates: [ [worldRectangle], ...maskPolygons ]
+                }
+            };
+
+            L.geoJSON(invertedMaskGeoJson, {
+                style: {
+                    fillColor: 'white',
+                    fillOpacity: 0.85,
+                    stroke: false,
+                    fillRule: 'evenodd',
+                    interactive: false
+                },
+                pane: 'maskPane'
+            }).addTo(map);
+        })
+        .catch(function(error) {
+            console.error("Failed to load or process mask data:", error);
+        });
+      // --- END MASK LAYER IMPLEMENTATION ---
+
+      var lineUrl = "https://firebasestorage.googleapis.com/v0/b/naturecitynorwich.firebasestorage.app/o/Assets%2FFT_SITES_INSIDE_TRIANGLE.geojson?alt=media&token=688547e9-a6b2-4c2c-8f1b-508f48d5a304";
+
+      var lineRenderer = L.canvas();
+      var routeLayer = null;
+      var chapterBounds = {};
+
+      fetch(lineUrl)
+        .then(function(response) { return response.json(); })
+        .then(function(routeLines) {
+          routeLayer = L.geoJSON(routeLines, {
+            style: {
+              color: "#ff6600",
+              weight: 3,
+              opacity: 0.8,
+              lineCap: "round",
+              lineJoin: "round"
+            },
+            interactive: false,
+            noClip: false,
+            renderer: lineRenderer
+          }).addTo(map);
+
+          Object.keys(chapters).forEach(function(id) {
+            var cfg = chapters[id];
+            var padding = 0.01;
+            var b = L.latLngBounds(
+              [cfg.center[0] - padding, cfg.center[1] - padding],
+              [cfg.center[0] + padding, cfg.center[1] + padding]
+            );
+            chapterBounds[id] = b;
+          });
+        })
+        .catch(function(err) {
+          console.error("Error loading route GeoJSON:", err);
+        });
+
+      var baseMarkerIconUrl = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png";
+      var baseMarkerShadowUrl = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png";
+
+      function createColorIcon(color) {
+        return L.icon({
+          iconUrl: baseMarkerIconUrl,
+          shadowUrl: baseMarkerShadowUrl,
+          iconSize: [25, 41],
+          iconAnchor: [12, 41],
+          popupAnchor: [1, -34],
+          shadowSize: [41, 41],
+          className: "marker-" + color
+        });
+      }
+
+      var markerIcons = {
+        red: createColorIcon("red"),
+        green: createColorIcon("green"),
+        blue: createColorIcon("blue"),
+        default: createColorIcon("default")
+      };
+
+      function keystoneToColor(keystone) {
+        if (keystone === "Hedgerow Management") return "red";
+        if (keystone === "Hedgerow Species") return "green";
+        if (keystone === "Stories from Farmers and Landowners") return "blue";
+        return "default";
+      }
+
+      var markers = {};
+      Object.keys(chapters).forEach(function(id) {
+        var cfg = chapters[id];
+        var colorKey = keystoneToColor(cfg.keystone);
+        var marker = L.marker(cfg.center, {
+          icon: markerIcons[colorKey] || markerIcons.default
+        })
+          .addTo(map)
+          .bindPopup("<strong>" + cfg.label + "</strong>");
+
+        marker.on("click", function() {
+          openChapterDetail(id);
+        });
+
+        markers[id] = marker;
+      });
+
+      var activeChapterId = null;
+      var previousMapView = null;
+
+      function isFarMove(fromCenter, toCenter) {
+        if (!fromCenter || !toCenter) return false;
+        var dLat = fromCenter[0] - toCenter[0];
+        var dLng = fromCenter[1] - toCenter[1];
+        var dist = Math.sqrt(dLat * dLat + dLng * dLng);
+        return dist > 0.05;
+      }
+
+      function setActiveChapter(chapterId) {
+        if (chapterId === activeChapterId) return;
+
+        var previousId = activeChapterId;
+        activeChapterId = chapterId;
+
+        var cfg = chapters[chapterId];
+        if (cfg) {
+          var prevCfg = previousId ? chapters[previousId] : null;
+          var far = prevCfg && isFarMove(prevCfg.center, cfg.center);
+
+          if (far && chapterBounds[chapterId]) {
+            map.flyToBounds(chapterBounds[chapterId], { duration: 1.6 });
+          } else {
+            map.flyTo(cfg.center, cfg.zoom, { duration: 1.4 });
+          }
+        }
+
+        Object.values(markers).forEach(function(m) { m.closePopup(); });
+        if (markers[chapterId]) markers[chapterId].openPopup();
+      }
+
+      function hoverChapter(chapterId) {
+        var cfg = chapters[chapterId];
+        if (!cfg) return;
+
+        map.flyTo(cfg.center, storyConfig.mapDefaults.zoom, { duration: 1.0 });
+
+        Object.values(markers).forEach(function(m) { m.closePopup(); });
+        if (markers[chapterId]) markers[chapterId].openPopup();
+      }
+
+      function openChapterDetail(chapterId) {
+        var cfg = storyConfig.chapters.find(function(c) { return c.id === chapterId; });
+        if (!cfg) return;
+
+        if (activeChapterId === null) {
+          previousMapView = {
+            center: map.getCenter(),
+            zoom: map.getZoom()
+          };
+        }
+
+        chapterDetailEl.innerHTML = "";
+
+        var header = document.createElement("div");
+        header.className = "chapter-detail-header";
+
+        var titleEl = document.createElement("h2");
+        titleEl.textContent = cfg.title;
+        header.appendChild(titleEl);
+
+        var closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "chapter-detail-close";
+        closeBtn.textContent = "CLOSE";
+        closeBtn.addEventListener("click", function() {
+          chapterDetailEl.classList.remove("active");
+          thumbnailGridEl.style.display = "grid";
+
+          activeChapterId = null;
+          Object.values(markers).forEach(function(m) { m.closePopup(); });
+
+          if (previousMapView) {
+            map.flyTo(previousMapView.center, previousMapView.zoom, { duration: 1.0 });
+            previousMapView = null;
+          } else {
+            map.flyTo(storyConfig.mapDefaults.center, storyConfig.mapDefaults.zoom, { duration: 1.0 });
+          }
+        });
+        header.appendChild(closeBtn);
+
+        chapterDetailEl.appendChild(header);
+
+        var imgDiv = document.createElement("div");
+        imgDiv.className = "chapter-detail-image";
+        imgDiv.style.backgroundImage = "url('" + cfg.imageUrl + "')";
+        chapterDetailEl.appendChild(imgDiv);
+
+        cfg.paragraphs.forEach(function(text) {
+          var p = document.createElement("p");
+          p.textContent = text;
+          chapterDetailEl.appendChild(p);
+        });
+
+        thumbnailGridEl.style.display = "none";
+        chapterDetailEl.classList.add("active");
+
+        setActiveChapter(chapterId);
+      }
+
+      thumbnailGridEl.addEventListener("mouseover", function(event) {
+        var thumb = event.target.closest(".thumbnail");
+        if (!thumb) return;
+        var chapterId = thumb.getAttribute("data-chapter-id");
+        if (!chapterId) return;
+        hoverChapter(chapterId);
+      });
+
+      thumbnailGridEl.addEventListener("click", function(event) {
+        var thumb = event.target.closest(".thumbnail");
+        if (!thumb) return;
+        var chapterId = thumb.getAttribute("data-chapter-id");
+        if (!chapterId) return;
+        openChapterDetail(chapterId);
+      });
+
+      map.setView(storyConfig.mapDefaults.center, storyConfig.mapDefaults.zoom);
+    }
+
+    window.addEventListener("DOMContentLoaded", function() {
+      initStoryMap();
+      initLeafletApp();
+    });
+  </script>
+</body>
+</html>
