@@ -1,1119 +1,541 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <title>Combined Story Map & Leaflet Demo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature Observations: Upper Bure Conservation Triangle</title>
 
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-    crossorigin=""
-  />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" crossorigin=""/>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" crossorigin=""/>
 
-  <script type="application/json" id="storymap-config">
-  {
-    "backgroundImageSource": "",
-    "backgroundColor": "#ffffff",
-
-    "title_banner_image": "https://github.com/dvgeospatial/hedgerowMarathon/raw/main/IMAGES/IMG_20240616_155838_1.jpg",
-
-    "title_text": "Upper Bure & Glaven Conservation Triangle",
-    "title_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    "title_size": 42,
-    "title_weight": 700,
-    "title_style": "normal",
-    "title_align": "center",
-
-    "sub_title_text": "Working Together to Improve Norfolk's Wildlife",
-    "sub_title_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    "sub_title_size": 32,
-    "sub_title_weight": 400,
-    "sub_title_style": "italic",
-    "sub_title_align": "center",
-
-    "credit_text": "wisefrog",
-    "credit_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    "credit_size": 14,
-    "credit_weight": 400,
-    "credit_style": "normal",
-    "credit_align": "center",
-
-    "date_text": "December 2025",
-    "date_font": "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
-    "date_size": 14,
-    "date_weight": 400,
-    "date_style": "normal",
-    "date_align": "center",
-
-    "chapters": [
-      {
-        "chapterText": "Felbeck Trust is managed by a body of Trustees who are responsible for the day to day running of the charity. The Trustees raise the funds necessary to maintain and progress the project sites, co-ordinate the species surveys and practical works.",
-        "chapterTextFont": "Georgia, serif",
-        "chapterTextSize": 18,
-        "chapterTextWeight": 600,
-        "chapterTextStyle": "normal",
-        "chapterTextColour": "#000000",
-        "chapterBoxJustification": "left",
-        "chapterBoxBackgroundColour": "#ffffff",
-        "chapterBoxOutline": false,
-        "chapterImage": "https://static.wixstatic.com/media/9e9748_5307ac3031c641dca550a485e53a988b~mv2.jpg/v1/fill/w_420,h_314,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/image2.jpg",
-        "chapterImagePosition": "right",
-        "chapterImageWidth": "50%",
-        "chapterSpacer": 10
-      },
-      {
-        "chapterText": "Helping to restore and improve the Norfolk countryside for the benefit of wildlife and to provide places of peaceful enjoyment for local communities and visitors alike.",
-        "chapterTextFont": "Georgia, serif",
-        "chapterTextSize": 18,
-        "chapterTextWeight": 600,
-        "chapterTextStyle": "normal",
-        "chapterTextColour": "#000000",
-        "chapterBoxJustification": "right",
-        "chapterBoxBackgroundColour": "#ffffff",
-        "chapterBoxOutline": false,
-        "chapterImage": "https://static.wixstatic.com/media/9e9748_deeddae7fbda46ca97ceea9f846de3b8~mv2.jpg/v1/fill/w_424,h_284,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/Sunshine%2520in%2520Sustead_edited.jpg",
-        "chapterImagePosition": "left",
-        "chapterImageWidth": "50%",
-        "chapterSpacer": 10
-      },
-      {
-        "chapterText": "You can get involved with Felbeck Trust and play a part in improving Norfolk's wildlife habitats. Felbeck Trust encourages participation in practical conservation on their sites.",
-        "chapterTextFont": "Georgia, serif",
-        "chapterTextSize": 18,
-        "chapterTextWeight": 600,
-        "chapterTextStyle": "normal",
-        "chapterTextColour": "#000000",
-        "chapterBoxJustification": "left",
-        "chapterBoxBackgroundColour": "#ffffff",
-        "chapterBoxOutline": false,
-        "chapterImage": "https://static.wixstatic.com/media/9e9748_c58dcc82fffa4f66b97b64e5ba54073e~mv2.jpeg/v1/fill/w_590,h_422,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_c58dcc82fffa4f66b97b64e5ba54073e~mv2.jpeg",
-        "chapterImagePosition": "right",
-        "chapterImageWidth": "50%",
-        "chapterSpacer": 10
-      }
-    ]
-  }
-  </script>
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      height: 100%;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #222;
-      background: #ffffff;
-      line-height: 1.6;
-    }
-
-    /* --- ORIGINAL STORY MAP STYLES --- */
-
-    .bg-image {
-      position: fixed;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      z-index: -2;
-    }
-
-    .bg-vignette {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-    }
-
-    .page {
-      min-height: 200vh;
-    }
-
-    .story-block {
-      position: relative;
-      padding-bottom: 4rem;
-    }
-
-    .cards-container {
-      position: relative;
-      padding: 6rem 1.5rem 4rem;
-      display: flex;
-      flex-direction: column;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
-
-    /* TITLE BANNER */
-
-    .title-banner {
-      position: relative;
-      width: 100%;
-      color: #ffffff;
-      display: flex;
-      align-items: flex-end;
-    }
-
-    .title-banner__image {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: cover;
-    }
-
-    .title-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      padding: 3rem 8vw 2.5rem;
-      background: transparent;
-    }
-
-    .title-line {
-      width: 100%;
-    }
-
-    .title-line--main {
-      margin-bottom: 0.25rem;
-    }
-
-    .title-line--sub {
-      margin-bottom: 0.75rem;
-    }
-
-    .title-line--credit,
-    .title-line--date {
-      font-size: 0.8rem;
-      opacity: 0.9;
-    }
-
-    /* ROW LAYOUT */
-
-    .chapter-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      width: 100%;
-      margin-bottom: 4rem;
-      gap: 3rem;
-    }
-
-    .scroll-element {
-      opacity: 0;
-      transform: translateY(40px);
-      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
-    }
-    .scroll-element.is-visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .card {
-      padding: 1.75rem;
-      max-width: 520px;
-      background-color: #083623;
-      flex-shrink: 0;
-      border: 1px solid rgba(0, 0, 0, 0.4);
-      color: #ffffff;
-    }
-
-    .chapter-img {
-      display: block;
-      height: auto;
-      border-radius: 4px;
-      object-fit: cover;
-    }
-
-    .justify-left { justify-content: flex-start; }
-    .justify-center { justify-content: center; }
-    .justify-right { justify-content: flex-end; }
-    .justify-between { justify-content: space-between; }
-
-    .scroll-hint {
-      position: fixed;
-      left: 50%;
-      bottom: 1.25rem;
-      transform: translateX(-50%);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.15em;
-      background: rgba(5, 20, 14, 0.86);
-      color: #fdfefc;
-      pointer-events: none;
-      opacity: 0.8;
-      z-index: 10;
-    }
-
-    @media (max-width: 850px) {
-      .title-overlay {
-        padding: 2.5rem 1.5rem 2rem;
-      }
-      .chapter-row {
-        flex-direction: column !important;
-        gap: 1.5rem;
-      }
-      .card, .chapter-img {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-      }
-      .cards-container {
-        padding: 4rem 1.25rem 6rem;
-      }
-    }
-
-    /* --- NEW LEAFLET APP STYLES --- */
-
-    .app-section {
-      position: relative;
-      width: 100%;
-      height: 100vh;
-      background: #f5f5f5;
-      border-top: 1px solid #ddd;
-    }
-
-    .app {
-      display: flex;
-      height: 100%;
-      overflow: hidden;
-    }
-
-    .narrative {
-      width: 40%;
-      max-width: 520px;
-      min-width: 320px;
-      overflow-y: auto;
-      padding: 1.5rem 1.5rem 3rem;
-      background: #ffffff;
-      box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-      position: relative;
-      z-index: 2;
-    }
-    .narrative::-webkit-scrollbar {
-      display: none;
-    }
-
-    .narrative-header {
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid #ddd;
-      padding-bottom: 0.75rem;
-    }
-    .narrative-header h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.6rem;
-      color: #222;
-    }
-    .narrative-header p {
-      margin: 0;
-      font-size: 0.95rem;
-      color: #666;
-    }
-
-    .thumbnail-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0.75rem;
-      margin: 1rem 0 1.5rem;
-    }
-    .thumbnail {
-      cursor: pointer;
-      background: #fafafa;
-      border: 1px solid #eee;
-      border-radius: 4px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      transition: box-shadow 0.15s ease, transform 0.15s ease;
-      padding: 0;
-    }
-    .thumbnail:hover {
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
-      transform: translateY(-2px);
-    }
-    .thumbnail-image {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background-size: cover;
-      background-position: center;
-      background-color: #ddd;
-      flex-shrink: 0;
-    }
-    .thumbnail-meta {
-      padding: 0.4rem 0.5rem 0.6rem;
-      text-align: left;
-    }
-    .thumbnail-keystone {
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      color: #555;
-      margin-bottom: 0.2rem;
-    }
-    .thumbnail-title {
-      font-size: 0.85rem;
-      font-weight: 600;
-      line-height: 1.3;
-      color: #222;
-    }
-
-    .chapter-detail {
-      display: none;
-      margin-bottom: 1.5rem;
-      border-bottom: 1px solid #eee;
-      padding-bottom: 1rem;
-    }
-    .chapter-detail.active {
-      display: block;
-    }
-    .chapter-detail-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-    .chapter-detail-header h2 {
-      margin: 0;
-      font-size: 1.1rem;
-      color: #222;
-    }
-    .chapter-detail-close {
-      padding: 0.25rem 0.6rem;
-      font-size: 0.8rem;
-      border-radius: 999px;
-      border: 1px solid #ccc;
-      background: #f7f7f7;
-      cursor: pointer;
-      color: #333;
-    }
-    .chapter-detail-close:hover {
-      background: #eee;
-    }
-    .chapter-detail-image {
-      width: 100%;
-      height: 320px;
-      background-size: cover;
-      background-position: center;
-      background-color: #ddd;
-      margin-bottom: 0.75rem;
-    }
-    .chapter-detail p {
-      margin: 0 0 0.5rem;
-      font-size: 0.95rem;
-      line-height: 1.5;
-      color: #333;
-    }
-
-    #map {
-      flex: 1;
-      height: 100%;
-      z-index: 1;
-    }
-
-    .leaflet-marker-icon.marker-red { filter: hue-rotate(330deg) saturate(1.4); }
-    .leaflet-marker-icon.marker-green { filter: hue-rotate(90deg) saturate(1.4); }
-    .leaflet-marker-icon.marker-blue { filter: hue-rotate(220deg) saturate(1.4); }
-    .leaflet-marker-icon.marker-default { filter: none; }
-
-    @media (max-width: 800px) {
-      .app {
-        flex-direction: column;
-      }
-      .narrative {
-        width: 100%;
-        max-width: none;
-        height: 45vh;
-      }
-      #map {
-        height: 55vh;
-      }
-      .thumbnail-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-  </style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@turf/turf@6/turf.min.js"></script>
+    <style>
+        .osm-grayscale { filter: grayscale(100%) opacity(0.8); }
+        #cluster-popup {
+            position: absolute;
+            z-index: 1050;
+            min-width: 240px;
+            max-width: 300px;
+            max-height: 360px;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255,255,255,0.97);
+            border: 1px solid #d1d5db;
+            border-radius: 14px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            overflow: hidden;
+            transition: opacity 0.15s ease;
+            pointer-events: all;
+        }
+        #cluster-popup.hidden { display: none; }
+        #cluster-popup-list { overflow-y: auto; flex: 1; }
+        .leaflet-control-attribution {
+            font-size: 10px !important;
+            line-height: 1.5 !important;
+            background: rgba(255, 255, 255, 0.92) !important;
+            backdrop-filter: blur(4px);
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.12) !important;
+            max-width: 700px;
+            white-space: normal !important;
+            word-break: break-word;
+        }
+        .leaflet-control-attribution a { color: #406381 !important; text-decoration: underline; }
+        .leaflet-bottom.leaflet-right { transition: padding-right 300ms ease-in-out; }
+        .help-body { color: #406381; font-size: 0.95rem; line-height: 1.75; }
+        .help-body p { margin-bottom: 0; }
+        .help-body a {
+            color: #BCCB54;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+            transition: color 0.15s ease;
+        }
+        .help-body a:hover { color: #a8b847; }
+        .help-subheading {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #406381;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.01em;
+        }
+        .help-divider { border: none; border-top: 1px solid rgba(64, 99, 129, 0.2); margin: 0; }
+        .panel-section-label { font-size: 0.95rem; font-weight: 600; color: #406381; margin-bottom: 0.75rem; }
+        .taxon-label, .access-label {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #406381;
+            cursor: pointer;
+            padding: 0.5rem 0.625rem;
+            margin-left: -0.5rem;
+            border-radius: 0.5rem;
+            transition: background 0.15s ease, color 0.15s ease;
+            line-height: 1.4;
+        }
+        .taxon-label:hover, .access-label:hover { background-color: rgba(188, 203, 84, 0.15); color: #2f4a60; }
+        .taxon-label:has(input[type="radio"]:checked), .access-label:has(input[type="checkbox"]:checked) { background-color: rgba(188, 203, 84, 0.18); color: #2f4a60; }
+        .taxon-label input[type="radio"], .access-label input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.1rem;
+            height: 1.1rem;
+            border: 2px solid #406381;
+            flex-shrink: 0;
+            position: relative;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .taxon-label input[type="radio"] { border-radius: 50%; }
+        .access-label input[type="checkbox"] { border-radius: 0.25rem; }
+        .taxon-label input[type="radio"]:checked, .access-label input[type="checkbox"]:checked { border-color: #BCCB54; background-color: #BCCB54; }
+        .taxon-label input[type="radio"]:focus-visible, .access-label input[type="checkbox"]:focus-visible { outline: 2px solid #BCCB54; outline-offset: 2px; }
+        .taxon-label input[type="radio"]:checked::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            background: #fff;
+            border-radius: 50%;
+        }
+        .access-label input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 1px;
+            left: 4px;
+            width: 5px;
+            height: 9px;
+            border: 2px solid #fff;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+        .access-spinner { margin-left: auto; flex-shrink: 0; width: 1rem; height: 1rem; color: #BCCB54; }
+        #wisefrog-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            padding: 1rem 1.5rem 1.25rem;
+            border-top: 1px solid rgba(64, 99, 129, 0.12);
+            margin-top: 1.5rem;
+        }
+        #wisefrog-footer span {
+            font-size: 0.65rem;
+            font-weight: 600;
+            color: #406381;
+            opacity: 0.5;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            line-height: 1;
+        }
+        #wisefrog-footer img { height: 28px; width: auto; display: block; opacity: 0.6; transition: opacity 0.15s ease; }
+        #wisefrog-footer:hover span { opacity: 0.85; }
+        #wisefrog-footer:hover img { opacity: 1; }
+    </style>
 </head>
-<body>
-  <div class="bg-image"></div>
-  <div class="bg-vignette"></div>
+<body class="m-0 p-0 antialiased overflow-hidden h-screen w-screen relative font-sans text-gray-800">
 
-  <main class="page">
-    <section class="story-block">
-      <div class="cards-container"></div>
-      <div class="scroll-hint">Scroll to explore</div>
-    </section>
+    <button id="open-panel-btn" class="absolute top-4 right-4 z-[999] bg-white/95 backdrop-blur p-2.5 rounded-lg shadow-md text-emerald-800 hover:bg-gray-50 hidden transition-all border border-gray-200" aria-label="Open Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+    </button>
 
-    <section class="app-section" id="map-tour">
-      <div class="app">
-        <aside class="narrative" id="narrative">
-          <header class="narrative-header">
-            <h1>Demo Story Map</h1>
-            <p>
-              A simple scrolling story with placeholder text, images, markers, and a Leaflet map.
-            </p>
-          </header>
+    <div id="control-panel" class="absolute top-0 right-0 z-[1000] h-screen w-[360px] bg-white/95 backdrop-blur-md shadow-2xl border-l border-gray-200 overflow-y-auto transition-transform duration-300 ease-in-out translate-x-0">
+        <button id="close-panel-btn" class="absolute top-4 right-4 p-2 text-gray-400 hover:text-gray-800 transition-colors bg-white/50 rounded-full" aria-label="Close Menu">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
 
-          <div id="thumbnail-container">
-            <div id="thumbnail-grid" class="thumbnail-grid"></div>
-            <section id="chapter-detail" class="chapter-detail" aria-live="polite"></section>
-          </div>
-        </aside>
-        <div id="map"></div>
-      </div>
-    </section>
-  </main>
+        <div class="p-6 pt-12">
+            <div class="mb-6 pb-6 border-b border-gray-100">
+                <img src="https://static.wixstatic.com/media/06d014_0eae07168ee2445f9c6c5dfa48e1a9ea~mv2.jpg/v1/fill/w_314,h_245,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/Upper%20Bure%20%26%20Glaven%20logo_edited.jpg" alt="Upper Bure & Glaven Logo" class="w-full object-contain rounded">
+            </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-          crossorigin=""></script>
+            <h2 class="text-2xl font-bold mb-4 text-[#406381] text-center">Wild Finder App</h2>
 
-  <script>
-    function buildTitleBanner(config) {
-      const hasAnyTitle =
-        config.title_banner_image ||
-        config.title_text ||
-        config.sub_title_text ||
-        config.credit_text ||
-        config.date_text;
+            <div class="mb-6">
+                <button id="help-info-btn" class="w-full flex items-center justify-center gap-2 text-white font-bold px-4 py-3 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 transition-colors" style="background-color:#BCCB54;" aria-label="Open help and information" onmouseover="this.style.backgroundColor='#a8b847'" onmouseout="this.style.backgroundColor='#BCCB54'">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 1.918-2 3.522-2 2.21 0 4 1.343 4 3 0 1.34-1.172 2.475-2.786 2.87-.897.22-1.214.55-1.214 1.13V15m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                    Help and Information
+                </button>
+            </div>
 
-      if (!hasAnyTitle) return;
+            <div class="border-t border-gray-200 pt-5">
+                <p class="panel-section-label">Wildlife group (Iconic Taxa)</p>
+                <div class="space-y-0.5" id="taxon-radios"></div>
+            </div>
 
-      const mainEl = document.querySelector("main.page");
-      if (!mainEl) return;
+            <div class="border-t border-gray-200 pt-5 mt-5">
+                <p class="panel-section-label">Public Access</p>
+                <div class="space-y-0.5" id="access-toggles"></div>
+            </div>
+        </div>
 
-      const banner = document.createElement("header");
-      banner.className = "title-banner";
+        <div id="wisefrog-footer">
+            <span>smart mapping by wisefrog</span>
+            <a href="https://www.wisefrog.co.uk" target="_blank" rel="noopener noreferrer" aria-label="Wise Frog Limited">
+                <img src="https://tourmaline-pudding-0fce6c.netlify.app/assets/logos/frog_best.svg" alt="WiseFrog logo">
+            </a>
+        </div>
+    </div>
 
-      if (config.title_banner_image) {
-        const img = document.createElement("img");
-        img.src = config.title_banner_image;
-        img.className = "title-banner__image";
-        banner.appendChild(img);
-      }
+    <div id="cluster-popup" class="hidden">
+        <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-gray-100 flex-shrink-0">
+            <div>
+                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider">Cluster Records</p>
+                <p id="cluster-popup-summary" class="text-sm font-semibold text-emerald-800 mt-0.5"></p>
+            </div>
+            <button id="cluster-popup-close" class="p-1.5 text-gray-400 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-colors flex-shrink-0" aria-label="Close">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <div id="cluster-popup-list" class="px-3 py-2 space-y-1.5"></div>
+    </div>
 
-      const overlay = document.createElement("div");
-      overlay.className = "title-overlay";
+    <div id="help-modal" class="fixed inset-0 z-[1100] hidden" aria-hidden="true">
+        <div id="help-modal-backdrop" class="absolute inset-0 bg-black/50 backdrop-blur-sm"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 sm:p-6">
+            <div role="dialog" aria-modal="true" aria-labelledby="help-modal-title" class="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-gray-200">
+                <div class="sticky top-0 bg-white/95 backdrop-blur border-b px-6 py-5 flex items-start justify-between gap-4" style="border-color: rgba(64,99,129,0.2);">
+                    <div class="flex-1 text-center"><h3 id="help-modal-title" class="text-xl font-bold text-[#406381]">Welcome to the Wild Finder App!</h3></div>
+                    <button id="close-help-modal-btn" class="p-2 hover:bg-blue-50 transition-colors rounded-full flex-shrink-0" style="color:#406381;" aria-label="Close">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                    </button>
+                </div>
+                <div class="px-6 py-6 space-y-0 help-body">
+                    <section class="pb-5">
+                        <h4 class="help-subheading">Discover the Biodiversity of the Upper Bure & Glaven Conservation Triangle</h4>
+                        <p>A growing community of nature lovers have used <a href="https://uk.inaturalist.org/pages/about-uk" target="_blank" rel="noopener noreferrer">iNaturalist</a> to log a remarkable diversity of wildlife across the Upper Bure & Glaven Conservation Triangle. Use this <strong>Wild Finder App</strong> to browse their observations on the map. To get started, use the menu on the right to select a wildlife group that interests you — choose from birds, insects, plants, fungi, mammals and more to see wildlife observations recorded by people using the <a href="https://uk.inaturalist.org/pages/about-uk" target="_blank" rel="noopener noreferrer">iNaturalist</a> app. At the initial zoom level the map displays a dark blue grid showing where sightings for your chosen wildife group are concentrated across the area. As you zoom in close using your mouse wheel or the +/- buttons and individual sighting markers will appear; hover over any marker to see the common and scientific name of species recorded there. Click the scientific name to open a species search and find out more.</p>
+                    </section>
+                    <hr class="help-divider">
+                    <section class="pt-5 pb-5">
+                        <h4 class="help-subheading">Plan Your Nature Adventure</h4>
+                        <p>Why not go and see for yourself! To plan your nature walk, tick the Public Rights of Way box to see footpaths, bridleways and byways overlaid on the map, or tick the CRoW Access Land box to reveal areas of open countryside where you have the legal right to roam freely. You can open and close the side panel using the menu button if you want a fuller view of the map.</p>
+                    </section>
+                    <hr class="help-divider">
+                    <section class="pt-5">
+                        <h4 class="help-subheading">Become a Citizen Scientist</h4>
+                        <p>Nature needs you — and you don't have to be an expert to make an important difference! By downloading the free <a href="https://uk.inaturalist.org/pages/about-uk" target="_blank" rel="noopener noreferrer">iNaturalist</a> app on your smartphone, you can record the plants and animals you encounter on your walks. Every photo you snap and share helps us understand and protect our local environment. Best of all, your own discoveries will appear on this map for everyone else to see!</p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
 
-      const makeLine = (baseKey, extraClass) => {
-        const textKey = baseKey + "_text";
-        const fontKey = baseKey + "_font";
-        const sizeKey = baseKey + "_size";
-        const weightKey = baseKey + "_weight";
-        const styleKey = baseKey + "_style";
-        const alignKey = baseKey + "_align";
+    <div id="map" class="absolute inset-0 z-0"></div>
 
-        const text = config[textKey];
-        if (!text) return null;
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/esri-leaflet/dist/esri-leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js" crossorigin=""></script>
 
-        const line = document.createElement("div");
-        line.className = ("title-line " + (extraClass || "")).trim();
-        line.textContent = text;
+    <script>
+        const COLOUR_LIGHT_GREEN = '#BCCB54';
+        const COLOUR_DARK_BLUE = '#406381';
+        const PANEL_WIDTH = 360;
+        const POINTS_ZOOM_THRESHOLD = 17;
 
-        if (config[fontKey]) line.style.fontFamily = config[fontKey];
-        if (config[sizeKey]) line.style.fontSize = config[sizeKey] + "px";
-        if (config[weightKey]) line.style.fontWeight = String(config[weightKey]);
-        if (config[styleKey]) line.style.fontStyle = config[styleKey];
-        if (config[alignKey]) line.style.textAlign = config[alignKey];
-        else line.style.textAlign = "left";
+        const taxonOptions = [
+            ['47158', 'Insects'], ['3', 'Birds'], ['47126', 'Plants'], ['47170', 'Fungi'], ['40151', 'Mammals'],
+            ['20978', 'Amphibians'], ['26036', 'Reptiles'], ['47178', 'Fish'], ['47119', 'Arachnids'],
+            ['47184', 'Crustaceans'], ['47115', 'Molluscs']
+        ];
+        const accessOptions = [
+            ['crow', 'Countryside Rights of Way (CRoW) Access Land'],
+            ['prow', 'Public Rights of Way']
+        ];
+        const spinnerSvg = `<svg class="access-spinner animate-spin hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>`;
 
-        return line;
-      };
+        document.getElementById('taxon-radios').innerHTML = taxonOptions.map(([value, label], i) =>
+            `<label class="taxon-label"><input type="radio" name="taxon" value="${value}"${i ? '' : ' checked'}><span>${label}</span></label>`
+        ).join('');
+        document.getElementById('access-toggles').innerHTML = accessOptions.map(([id, label]) =>
+            `<label class="access-label"><input type="checkbox" id="toggle-${id}"><span>${label}</span>${spinnerSvg.replace('class="access-spinner', `id="${id}-loading-spinner" class="access-spinner`)}</label>`
+        ).join('');
 
-      const mainLine = makeLine("title", "title-line--main");
-      const subLine = makeLine("sub_title", "title-line--sub");
-      const creditLine = makeLine("credit", "title-line--credit");
-      const dateLine = makeLine("date", "title-line--date");
-
-      [mainLine, subLine, creditLine, dateLine].forEach(function(ln) {
-        if (ln) overlay.appendChild(ln);
-      });
-
-      banner.appendChild(overlay);
-      document.body.insertBefore(banner, mainEl);
-    }
-
-    function initStoryMap() {
-      try {
-        var configScript = document.getElementById("storymap-config");
-        var config = JSON.parse(configScript.textContent);
-
-        buildTitleBanner(config);
-
-        var bg = document.querySelector(".bg-image");
-        var vignette = document.querySelector(".bg-vignette");
-
-        if (bg) {
-          if (config.backgroundImageSource) {
-            bg.style.backgroundImage = 'url("' + config.backgroundImageSource + '")';
-            bg.style.filter = "none";
-            bg.style.transform = "none";
-            if (vignette) vignette.style.background = "transparent";
-          } else if (config.backgroundColor) {
-            bg.style.backgroundImage = "none";
-            bg.style.backgroundColor = config.backgroundColor;
-            bg.style.filter = "none";
-            bg.style.transform = "none";
-            if (vignette) vignette.style.background = "transparent";
-          }
-        }
-
-        var container = document.querySelector(".cards-container");
-        if (!container) return;
-
-        var chapters = Array.isArray(config.chapters) ? config.chapters : [];
-
-        chapters.forEach(function(ch) {
-          var row = document.createElement("div");
-          row.className = "chapter-row";
-
-          var spacer = (typeof ch.chapterSpacer === "number") ? ch.chapterSpacer : 16;
-          row.style.marginBottom = spacer + "rem";
-
-          var card = null;
-          if (ch.chapterText) {
-            card = document.createElement("article");
-            card.className = "card scroll-element";
-
-            var boxBg = ch.chapterBoxBackgroundColour;
-            if (boxBg) card.style.backgroundColor = boxBg;
-
-            if (ch.chapterBoxOutline === true) {
-              card.style.border = "1px solid rgba(0, 0, 0, 0.4)";
-            } else if (ch.chapterBoxOutline === false) {
-              card.style.border = "none";
-            } else {
-              card.style.border = "1px solid rgba(0, 0, 0, 0.4)";
-            }
-
-            if (ch.chapterTextFont) card.style.fontFamily = ch.chapterTextFont;
-            if (ch.chapterTextSize) card.style.fontSize = ch.chapterTextSize + "px";
-            if (ch.chapterTextWeight) card.style.fontWeight = String(ch.chapterTextWeight);
-            if (ch.chapterTextStyle) card.style.fontStyle = ch.chapterTextStyle;
-
-            if (ch.chapterTextColour) card.style.color = ch.chapterTextColour;
-
-            if (ch.chapterTextFontSize && !ch.chapterTextSize) {
-              card.style.fontSize = ch.chapterTextFontSize + "pt";
-            }
-
-            var body = document.createElement("p");
-            body.textContent = ch.chapterText;
-            card.appendChild(body);
-          }
-
-          var img = null;
-          if (ch.chapterImage) {
-            img = document.createElement("img");
-            img.src = ch.chapterImage;
-            img.className = "chapter-img scroll-element";
-            img.style.width = ch.chapterImageWidth || "100%";
-            img.style.maxWidth = "100%";
-          }
-
-          var imgPos = (ch.chapterImagePosition || "center").toLowerCase();
-          var textJustify = (ch.chapterBoxJustification || "left").toLowerCase();
-
-          if (card && img) {
-            row.classList.add("justify-between");
-
-            if (imgPos === "right") {
-              row.appendChild(card);
-              row.appendChild(img);
-            } else if (imgPos === "left") {
-              row.appendChild(img);
-              row.appendChild(card);
-            } else {
-              row.style.flexDirection = "column";
-              row.appendChild(img);
-              row.appendChild(card);
-            }
-          } else if (!card && img) {
-            row.appendChild(img);
-            if (imgPos === "center") row.classList.add("justify-center");
-            else if (imgPos === "right") row.classList.add("justify-right");
-            else row.classList.add("justify-left");
-          } else if (card && !img) {
-            row.appendChild(card);
-            if (textJustify === "center") row.classList.add("justify-center");
-            else if (textJustify === "right") row.classList.add("justify-right");
-            else row.classList.add("justify-left");
-          }
-
-          container.appendChild(row);
-        });
-
-        var scrollElements = document.querySelectorAll(".scroll-element");
-        if (window.IntersectionObserver) {
-          var observer = new IntersectionObserver(function(entries) {
-            entries.forEach(function(entry) {
-              if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-              }
-            });
-          }, { threshold: 0.15 });
-          scrollElements.forEach(function(el) { observer.observe(el); });
-        } else {
-          scrollElements.forEach(function(el) {
-            el.classList.add("is-visible");
-          });
-        }
-
-        var scrollHint = document.querySelector(".scroll-hint");
-        var hintHidden = false;
-        function hideHint() {
-          if (hintHidden) return;
-          hintHidden = true;
-          if (scrollHint) {
-            scrollHint.style.opacity = "0";
-            scrollHint.style.transition = "opacity 0.4s ease-out";
-            setTimeout(function() {
-              scrollHint.style.display = "none";
-            }, 450);
-          }
-          window.removeEventListener("scroll", hideHint);
-        }
-        window.addEventListener("scroll", hideHint, { passive: true });
-      } catch (err) {
-        console.error("Error loading story map:", err);
-      }
-    }
-
-    function initLeafletApp() {
-      var storyConfig = {
-        title: "Upper Bure & Glaven Conservation Triangle map tour - conceptual demo",
-        subtitle:
-          "A simple scrolling story map tour: geo-located points on a dynamic map, each associated with media comprising of image and text.",
-        mapDefaults: {
-          center: [52.90052, 1.21605],
-          zoom: 13
-        },
-        chapters: [
-          {
-            id: "chapter1",
-            keystone: "",
-            title: "West Beckham Old Allotments",
-            imageUrl: "https://static.wixstatic.com/media/9e9748_deeddae7fbda46ca97ceea9f846de3b8~mv2.jpg/v1/fill/w_424,h_284,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/Sunshine%2520in%2520Sustead_edited.jpg",
-            paragraphs: [
-              "This former allotment and daffodil field is being restored to wildflower meadow, boundary hedges are being gapped up and native trees are being planted. The reserve is part of the RSPB's Operation Turtle Dove project, intended to help reverse the decline of Turtle Dove.",
-              "Photo credit:"
-            ],
-            lat: 52.919719,
-            lng: 1.176653,
-            zoom: 18,
-            markerLabel: "West Beckham Old Allotments"
-          },
-          {
-            id: "chapter2",
-            keystone: "",
-            title: "West Beckham Green",
-            imageUrl: "https://static.wixstatic.com/media/9e9748_b3a4b28511744d6ab53100019c0b4c18~mv2.jpg/v1/fill/w_590,h_332,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_b3a4b28511744d6ab53100019c0b4c18~mv2.jpg",
-            paragraphs: [
-              "This site, designated as a village green, is located close to Sheringham Park. It comprises open woodland, including several mature Oaks, with areas of scrub and Bracken and dense leaf litter in places.",
-              "Photo credit:"
-            ],
-            lat: 52.92162,
-            lng: 1.179957,
-            zoom: 18,
-            markerLabel: "West Beckham Green"
-          },
-          {
-            id: "chapter3",
-            keystone: "",
-            title: "East Beckham Common",
-            imageUrl: "https://static.wixstatic.com/media/9e9748_3382493697084190b72978dd8c810fe4~mv2_d_2592_1936_s_2.jpg/v1/fill/w_419,h_312,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_0579.jpg",
-            paragraphs: [
-              "This gently sloping site lies to the south of the village of East Beckham and consists of a public footpath with broad margins to either side, mixed mature trees and hedges, scrub and small patches of open grassland.",
-              "Photo credit:"
-            ],
-            lat: 52.91131,
-            lng: 1.208013,
-            zoom: 18,
-            markerLabel: "East Beckham Common"
-          },
-          {
-            id: "chapter4",
-            keystone: "",
-            title: "Spurrell's Wood",
-            imageUrl: "https://static.wixstatic.com/media/9e9748_674ae48780ac4e3fafcc2d5585a5ed28~mv2.jpg/v1/fill/w_590,h_332,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/9e9748_674ae48780ac4e3fafcc2d5585a5ed28~mv2.jpg",
-            paragraphs: [
-              "Spurrell's Wood is an area of Hazel coppices, Hornbeam and other native trees planted during the 1990s, surrounded by ancient boundary trees with Gur Beck running through it.",
-              "Photo credit:"
-            ],
-            lat: 52.88857,
-            lng: 1.24673,
-            zoom: 18,
-            markerLabel: "Spurrell's Wood"
-          },
-          {
-            id: "chapter5",
-            keystone: "",
-            title: "Aylmerton Surveyor's Allotment",
-            imageUrl: "https://static.wixstatic.com/media/9e9748_daa2ec975be54fde8e4f23fc8d05f412~mv2_d_3058_2293_s_2.jpeg/v1/fill/w_419,h_312,al_c,q_80,usm_0.66_1.00_0.01,enc_avif,quality_auto/IMG_2503.jpeg",
-            paragraphs: [
-              "Aylmerton No 2 Surveyor's Allotment includes mature and younger established trees planted under a Woodland Management Scheme. Felbeck Trust began habitat management in 2024.",
-              "Photo credit:"
-            ],
-            lat: 52.92194,
-            lng: 1.22646,
-            zoom: 18,
-            markerLabel: "Aylmerton Surveyor's Allotment"
-          }
-        ]
-      };
-
-      var narrativeEl = document.getElementById("narrative");
-      var headerTitleEl = narrativeEl.querySelector(".narrative-header h1");
-      var headerSubtitleEl = narrativeEl.querySelector(".narrative-header p");
-      if (headerTitleEl) headerTitleEl.textContent = storyConfig.title;
-      if (headerSubtitleEl) headerSubtitleEl.textContent = storyConfig.subtitle;
-
-      var thumbnailGridEl = document.getElementById("thumbnail-grid");
-      var chapterDetailEl = document.getElementById("chapter-detail");
-
-      storyConfig.chapters.forEach(function(cfg) {
-        var thumb = document.createElement("button");
-        thumb.className = "thumbnail";
-        thumb.type = "button";
-        thumb.setAttribute("data-chapter-id", cfg.id);
-
-        var imgDiv = document.createElement("div");
-        imgDiv.className = "thumbnail-image";
-        imgDiv.style.backgroundImage = "url('" + cfg.imageUrl + "')";
-        thumb.appendChild(imgDiv);
-
-        var meta = document.createElement("div");
-        meta.className = "thumbnail-meta";
-
-        var ks = document.createElement("div");
-        ks.className = "thumbnail-keystone";
-        ks.textContent = cfg.keystone;
-        meta.appendChild(ks);
-
-        var title = document.createElement("div");
-        title.className = "thumbnail-title";
-        title.textContent = cfg.title;
-        meta.appendChild(title);
-
-        thumb.appendChild(meta);
-        thumbnailGridEl.appendChild(thumb);
-      });
-
-      var chapters = {};
-      storyConfig.chapters.forEach(function(cfg) {
-        chapters[cfg.id] = {
-          center: [cfg.lat, cfg.lng],
-          zoom: cfg.zoom,
-          label: cfg.markerLabel,
-          keystone: cfg.keystone
+        const ATTR = {
+            crow: '© <a href="https://www.gov.uk/government/organisations/natural-england" target="_blank" rel="noopener">Natural England</a> (CRoW Act 2000 open access land) | Contains OS data © Crown copyright and database right 2026 | <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">OGL v3.0</a>',
+            prow: '© <a href="https://www.norfolk.gov.uk" target="_blank" rel="noopener">Norfolk County Council</a> (Public Rights of Way) | Contains OS data © Crown copyright and database right 2026 OS 100019340 | <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">OGL v3.0</a>',
+            inat: 'Observation data © <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a> contributors'
         };
-      });
 
-      var map = L.map("map", {
-        center: storyConfig.mapDefaults.center,
-        zoom: storyConfig.mapDefaults.zoom,
-        scrollWheelZoom: false,
-        preferCanvas: true
-      });
+        // Opens species search in a new tab — iframe approach blocked by Google's X-Frame-Options header
+        function openGooglePopup(url) {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
 
-      var mapContainer = document.getElementById("map");
-      mapContainer.addEventListener("wheel", function(event) {
-        narrativeEl.scrollTop += event.deltaY;
-      });
+        const panel = document.getElementById('control-panel');
+        const openBtn = document.getElementById('open-panel-btn');
+        const clusterPopup = document.getElementById('cluster-popup');
+        const clusterPopupSummary = document.getElementById('cluster-popup-summary');
+        const clusterPopupList = document.getElementById('cluster-popup-list');
 
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap contributors",
-        maxZoom: 19
-      }).addTo(map);
+        function updateAttributionOffset() {
+            const container = document.querySelector('.leaflet-bottom.leaflet-right');
+            if (container) container.style.paddingRight = (!panel.classList.contains('translate-x-full') ? PANEL_WIDTH : 0) + 'px';
+        }
 
-      // --- START MASK LAYER IMPLEMENTATION ---
-      
-      // Create custom pane for the mask
-      map.createPane('maskPane');
-      map.getPane('maskPane').style.zIndex = 450; // High z-index to sit on top
-
-      // Define data URL for the boundary (needed to calculate the mask)
-      const boundaryUrl = 'https://firebasestorage.googleapis.com/v0/b/naturecitynorwich.firebasestorage.app/o/Assets%2FUpper%20Bure%20Conservation%20Triangle.geojson?alt=media&token=3a806326-ab79-4317-a2ad-7e5804628a25';
-
-      // Fetch the boundary and create the mask
-      fetch(boundaryUrl)
-        .then(function(response) {
-            if (!response.ok) throw new Error("HTTP error " + response.status);
-            return response.json();
-        })
-        .then(function(geoJsonData) {
-            let boundaryFeature;
-            if (geoJsonData.type === "FeatureCollection") {
-                if (!geoJsonData.features || geoJsonData.features.length === 0) {
-                    throw new Error("No features returned in GeoJSON FeatureCollection.");
-                }
-                boundaryFeature = geoJsonData.features[0];
-            } else if (geoJsonData.type === "Feature") {
-                boundaryFeature = geoJsonData;
-            } else {
-                throw new Error("GeoJSON data is not a valid Feature or FeatureCollection.");
-            }
-
-            const boundaryGeom = boundaryFeature.geometry;
-            if (!boundaryGeom) {
-                throw new Error("No geometry found in the GeoJSON feature.");
-            }
-
-            // --- MASK CREATION ---
-            const worldRectangle = [[-180, -90], [-180, 90], [180, 90], [180, -90], [-180, -90]];
-            let maskPolygons;
-
-            if (boundaryGeom.type === 'Polygon') {
-                maskPolygons = [boundaryGeom.coordinates];
-            } else if (boundaryGeom.type === 'MultiPolygon') {
-                maskPolygons = boundaryGeom.coordinates;
-            } else {
-                throw new Error("Unsupported geometry type for mask: " + boundaryGeom.type);
-            }
-            
-            const invertedMaskGeoJson = {
-                type: "Feature",
-                geometry: {
-                    type: "MultiPolygon",
-                    coordinates: [ [worldRectangle], ...maskPolygons ]
-                }
-            };
-
-            L.geoJSON(invertedMaskGeoJson, {
-                style: {
-                    fillColor: 'white',
-                    fillOpacity: 0.85,
-                    stroke: false,
-                    fillRule: 'evenodd',
-                    interactive: false
-                },
-                pane: 'maskPane'
-            }).addTo(map);
-        })
-        .catch(function(error) {
-            console.error("Failed to load or process mask data:", error);
+        openBtn.addEventListener('click', () => {
+            panel.classList.remove('translate-x-full');
+            openBtn.classList.add('hidden');
+            updateAttributionOffset();
         });
-      // --- END MASK LAYER IMPLEMENTATION ---
+        document.getElementById('close-panel-btn').addEventListener('click', () => {
+            panel.classList.add('translate-x-full');
+            openBtn.classList.remove('hidden');
+            updateAttributionOffset();
+        });
 
-      var lineUrl = "https://firebasestorage.googleapis.com/v0/b/naturecitynorwich.firebasestorage.app/o/Assets%2FFT_SITES_INSIDE_TRIANGLE.geojson?alt=media&token=688547e9-a6b2-4c2c-8f1b-508f48d5a304";
+        const helpModal = document.getElementById('help-modal');
+        document.getElementById('help-info-btn').addEventListener('click', () => {
+            helpModal.classList.remove('hidden');
+            helpModal.setAttribute('aria-hidden', 'false');
+        });
+        ['close-help-modal-btn', 'help-modal-backdrop'].forEach(id => document.getElementById(id).addEventListener('click', () => {
+            helpModal.classList.add('hidden');
+            helpModal.setAttribute('aria-hidden', 'true');
+        }));
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && !helpModal.classList.contains('hidden')) {
+                helpModal.classList.add('hidden');
+                helpModal.setAttribute('aria-hidden', 'true');
+            }
+        });
 
-      var lineRenderer = L.canvas();
-      var routeLayer = null;
-      var chapterBounds = {};
+        function hideClusterPopup() { clusterPopup.classList.add('hidden'); }
+        function repositionClusterPopup(anchorPx) {
+            const mapEl = document.getElementById('map');
+            const mapW = mapEl.offsetWidth, mapH = mapEl.offsetHeight;
+            const popW = clusterPopup.offsetWidth, popH = clusterPopup.offsetHeight;
+            const TAIL = 16, MARGIN = 10;
+            let left = anchorPx.x - popW / 2, top = anchorPx.y - popH - TAIL;
+            if (top < MARGIN) top = anchorPx.y + TAIL + 20;
+            const rightBound = !panel.classList.contains('translate-x-full') ? mapW - PANEL_WIDTH - MARGIN : mapW - MARGIN;
+            left = Math.max(MARGIN, Math.min(left, rightBound - popW));
+            top = Math.max(MARGIN, Math.min(top, mapH - popH - MARGIN));
+            clusterPopup.style.left = left + 'px';
+            clusterPopup.style.top = top + 'px';
+        }
+        function showClusterPopup(markers, pixelPoint) {
+            const records = markers.map(m => m.observationData).filter(Boolean)
+                .sort((a, b) => (a.commonName || '').toLowerCase().localeCompare((b.commonName || '').toLowerCase()));
+            clusterPopupSummary.textContent = `${records.length} record${records.length === 1 ? '' : 's'}`;
+            clusterPopupList.innerHTML = records.map(r => `
+                <div class="flex items-center gap-2 py-1.5 border-b border-gray-100 last:border-0">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-sm font-semibold text-emerald-800 truncate">${r.commonName}</div>
+                        <div class="text-xs italic text-gray-500 truncate">
+                            <a href="#" onclick="openGooglePopup('${r.searchUrl}'); return false;" class="text-blue-600 hover:text-blue-800 underline cursor-pointer">${r.latinName}</a>
+                        </div>
+                    </div>
+                </div>`).join('');
+            clusterPopup.style.left = clusterPopup.style.top = '-9999px';
+            clusterPopup.classList.remove('hidden');
+            repositionClusterPopup(pixelPoint);
+        }
 
-      fetch(lineUrl)
-        .then(function(response) { return response.json(); })
-        .then(function(routeLines) {
-          routeLayer = L.geoJSON(routeLines, {
-            style: {
-              color: "#ff6600",
-              weight: 3,
-              opacity: 0.8,
-              lineCap: "round",
-              lineJoin: "round"
+        document.getElementById('cluster-popup-close').addEventListener('click', hideClusterPopup);
+        let popupHoverTimeout;
+        clusterPopup.addEventListener('mouseenter', () => clearTimeout(popupHoverTimeout));
+        clusterPopup.addEventListener('mouseleave', () => { popupHoverTimeout = setTimeout(hideClusterPopup, 200); });
+
+        const map = L.map('map', { preferCanvas: true, zoomSnap: 0.1, zoomDelta: 0.5 });
+        map.attributionControl.setPrefix('');
+        map.attributionControl.addAttribution(ATTR.inat);
+        setTimeout(updateAttributionOffset, 0);
+        map.on('click', hideClusterPopup);
+        map.on('dragstart', hideClusterPopup);
+        map.on('zoomstart', hideClusterPopup);
+
+        [['pane-crow', 441], ['pane-prow', 442], ['maskPane', 450], ['boundaryPane', 460]].forEach(([name, z]) => {
+            map.createPane(name);
+            map.getPane(name).style.zIndex = z;
+        });
+        map.getPane('maskPane').style.pointerEvents = 'none';
+        map.getPane('boundaryPane').style.pointerEvents = 'none';
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+            className: 'osm-grayscale'
+        }).addTo(map);
+
+        let taxonId = 47158, activePolygonFeature = null, polygonBounds = null, currentGridLayer = null, debounceTimer;
+        const mappedObsIds = new Set();
+        const gridTilesLayer = L.layerGroup().addTo(map);
+
+        const exactPointsLayer = L.markerClusterGroup({
+            spiderfyOnMaxZoom: false,
+            showCoverageOnHover: false,
+            zoomToBoundsOnClick: false,
+            maxClusterRadius: 50,
+            spiderfyDistanceMultiplier: 1.8
+        });
+        const singlePointClusterIcon = L.divIcon({
+            html: '<div><span>1</span></div>',
+            className: 'marker-cluster marker-cluster-small',
+            iconSize: new L.Point(40, 40),
+            iconAnchor: new L.Point(20, 20),
+            popupAnchor: new L.Point(0, -20)
+        });
+
+        exactPointsLayer.on('clustermouseover', e => {
+            clearTimeout(popupHoverTimeout);
+            showClusterPopup(e.layer.getAllChildMarkers(), map.latLngToContainerPoint(e.layer.getLatLng()));
+        });
+        exactPointsLayer.on('clustermouseout', () => { popupHoverTimeout = setTimeout(hideClusterPopup, 200); });
+        map.on('popupopen', e => {
+            const popupNode = e.popup.getElement();
+            if (popupNode) {
+                popupNode.addEventListener('mouseenter', () => clearTimeout(popupHoverTimeout));
+                popupNode.addEventListener('mouseleave', () => { popupHoverTimeout = setTimeout(() => map.closePopup(), 200); });
+            }
+        });
+
+        const layerGroups = { crow: L.layerGroup(), prow: L.layerGroup() };
+        const layerLoaded = { crow: false, prow: false };
+        const layerConfig = {
+            crow: {
+                spinner: 'crow-loading-spinner',
+                url: 'https://services.arcgis.com/JJzESW51TqeY9uat/arcgis/rest/services/CRoW_Act_2000_Section_4_Conclusive_Registered_Common_Land/FeatureServer/0',
+                pane: 'pane-crow',
+                style: { color: '#e67e22', weight: 1, fillColor: '#e67e22', fillOpacity: 0.5 },
+                popup: "<div class='font-sans text-sm'><div class='font-bold text-emerald-800'>CRoW Access Land</div></div>"
             },
-            interactive: false,
-            noClip: false,
-            renderer: lineRenderer
-          }).addTo(map);
+            prow: {
+                spinner: 'prow-loading-spinner',
+                url: 'https://maps.norfolk.gov.uk/arcgis/rest/services/layers_ext/highways/MapServer/2',
+                pane: 'pane-prow',
+                style: { color: '#ff00c5', weight: 2.5, opacity: 1 },
+                popup: "<div class='font-sans text-sm'><div class='font-bold text-emerald-800'>Public Right of Way</div></div>"
+            }
+        };
 
-          Object.keys(chapters).forEach(function(id) {
-            var cfg = chapters[id];
-            var padding = 0.01;
-            var b = L.latLngBounds(
-              [cfg.center[0] - padding, cfg.center[1] - padding],
-              [cfg.center[0] + padding, cfg.center[1] + padding]
+        function loadAccessLayer(type) {
+            if (!activePolygonFeature || layerLoaded[type]) return;
+            const cfg = layerConfig[type], spinner = document.getElementById(cfg.spinner);
+            spinner.classList.remove('hidden');
+            const query = L.esri.query({ url: cfg.url });
+            query.intersects(polygonBounds);
+            query.params.outSR = 4326;
+            query.run((error, featureCollection) => {
+                spinner.classList.add('hidden');
+                if (error) return console.error(`${type.toUpperCase()} Query error:`, error);
+                const validFeatures = (featureCollection.features || []).filter(f => {
+                    try { return f.geometry && turf.booleanIntersects(f, activePolygonFeature); } catch (e) { return false; }
+                });
+                if (validFeatures.length > 0) {
+                    L.geoJSON(validFeatures, {
+                        pane: cfg.pane,
+                        style: cfg.style,
+                        onEachFeature: (f, l) => l.bindPopup(cfg.popup)
+                    }).addTo(layerGroups[type]);
+                }
+                layerLoaded[type] = true;
+            });
+        }
+
+        ['crow', 'prow'].forEach(type => document.getElementById(`toggle-${type}`).addEventListener('change', e => {
+            if (e.target.checked) {
+                map.addLayer(layerGroups[type]);
+                map.attributionControl.addAttribution(ATTR[type]);
+                loadAccessLayer(type);
+            } else {
+                map.removeLayer(layerGroups[type]);
+                map.attributionControl.removeAttribution(ATTR[type]);
+            }
+        }));
+
+        fetch('https://firebasestorage.googleapis.com/v0/b/naturecitynorwich.firebasestorage.app/o/Assets%2FUpper%20Bure%20Conservation%20Triangle.geojson?alt=media&token=3a806326-ab79-4317-a2ad-7e5804628a25')
+            .then(res => res.json())
+            .then(geojsonData => {
+                activePolygonFeature = geojsonData.type === 'FeatureCollection' ? geojsonData.features[0] : geojsonData;
+                const boundaryGeom = activePolygonFeature.geometry;
+                const worldRectangle = [[-180, -90], [-180, 90], [180, 90], [180, -90], [-180, -90]];
+                const maskPolygons = boundaryGeom.type === 'Polygon' ? [boundaryGeom.coordinates] : boundaryGeom.coordinates;
+                L.geoJSON({ type: 'Feature', geometry: { type: 'MultiPolygon', coordinates: [[worldRectangle], ...maskPolygons] } }, {
+                    style: { fillColor: '#ffffff', fillOpacity: 0.85, stroke: false, fillRule: 'evenodd' },
+                    pane: 'maskPane'
+                }).addTo(map);
+                const boundaryLayer = L.geoJSON(activePolygonFeature, {
+                    style: { color: COLOUR_DARK_BLUE, weight: 3, fill: false },
+                    pane: 'boundaryPane'
+                }).addTo(map);
+                polygonBounds = boundaryLayer.getBounds();
+                map.fitBounds(polygonBounds, { paddingBottomRight: [PANEL_WIDTH, 0], paddingTopLeft: [20, 20] });
+                refreshGridLayer();
+            })
+            .catch(err => console.error('Failed to load boundary GeoJSON:', err));
+
+        function refreshGridLayer() {
+            if (!polygonBounds) return;
+            if (currentGridLayer) gridTilesLayer.removeLayer(currentGridLayer);
+            const sw = polygonBounds.getSouthWest(), ne = polygonBounds.getNorthEast();
+            currentGridLayer = L.tileLayer(
+                `https://api.inaturalist.org/v1/grid/{z}/{x}/{y}.png?taxon_id=${taxonId}&color=%23406381&swlat=${sw.lat}&swlng=${sw.lng}&nelat=${ne.lat}&nelng=${ne.lng}`,
+                { minZoom: 0, maxZoom: 19, opacity: 1 }
             );
-            chapterBounds[id] = b;
-          });
-        })
-        .catch(function(err) {
-          console.error("Error loading route GeoJSON:", err);
-        });
-
-      var baseMarkerIconUrl = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png";
-      var baseMarkerShadowUrl = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png";
-
-      function createColorIcon(color) {
-        return L.icon({
-          iconUrl: baseMarkerIconUrl,
-          shadowUrl: baseMarkerShadowUrl,
-          iconSize: [25, 41],
-          iconAnchor: [12, 41],
-          popupAnchor: [1, -34],
-          shadowSize: [41, 41],
-          className: "marker-" + color
-        });
-      }
-
-      var markerIcons = {
-        red: createColorIcon("red"),
-        green: createColorIcon("green"),
-        blue: createColorIcon("blue"),
-        default: createColorIcon("default")
-      };
-
-      function keystoneToColor(keystone) {
-        if (keystone === "Hedgerow Management") return "red";
-        if (keystone === "Hedgerow Species") return "green";
-        if (keystone === "Stories from Farmers and Landowners") return "blue";
-        return "default";
-      }
-
-      var markers = {};
-      Object.keys(chapters).forEach(function(id) {
-        var cfg = chapters[id];
-        var colorKey = keystoneToColor(cfg.keystone);
-        var marker = L.marker(cfg.center, {
-          icon: markerIcons[colorKey] || markerIcons.default
-        })
-          .addTo(map)
-          .bindPopup("<strong>" + cfg.label + "</strong>");
-
-        marker.on("click", function() {
-          openChapterDetail(id);
-        });
-
-        markers[id] = marker;
-      });
-
-      var activeChapterId = null;
-      var previousMapView = null;
-
-      function isFarMove(fromCenter, toCenter) {
-        if (!fromCenter || !toCenter) return false;
-        var dLat = fromCenter[0] - toCenter[0];
-        var dLng = fromCenter[1] - toCenter[1];
-        var dist = Math.sqrt(dLat * dLat + dLng * dLng);
-        return dist > 0.05;
-      }
-
-      function setActiveChapter(chapterId) {
-        if (chapterId === activeChapterId) return;
-
-        var previousId = activeChapterId;
-        activeChapterId = chapterId;
-
-        var cfg = chapters[chapterId];
-        if (cfg) {
-          var prevCfg = previousId ? chapters[previousId] : null;
-          var far = prevCfg && isFarMove(prevCfg.center, cfg.center);
-
-          if (far && chapterBounds[chapterId]) {
-            map.flyToBounds(chapterBounds[chapterId], { duration: 1.6 });
-          } else {
-            map.flyTo(cfg.center, cfg.zoom, { duration: 1.4 });
-          }
+            gridTilesLayer.addLayer(currentGridLayer);
         }
 
-        Object.values(markers).forEach(function(m) { m.closePopup(); });
-        if (markers[chapterId]) markers[chapterId].openPopup();
-      }
-
-      function hoverChapter(chapterId) {
-        var cfg = chapters[chapterId];
-        if (!cfg) return;
-
-        map.flyTo(cfg.center, storyConfig.mapDefaults.zoom, { duration: 1.0 });
-
-        Object.values(markers).forEach(function(m) { m.closePopup(); });
-        if (markers[chapterId]) markers[chapterId].openPopup();
-      }
-
-      function openChapterDetail(chapterId) {
-        var cfg = storyConfig.chapters.find(function(c) { return c.id === chapterId; });
-        if (!cfg) return;
-
-        if (activeChapterId === null) {
-          previousMapView = {
-            center: map.getCenter(),
-            zoom: map.getZoom()
-          };
+        async function fetchPointsForCurrentView() {
+            if (!activePolygonFeature) return;
+            const b = map.getBounds();
+            const fields = '(id:!t,location:!t,taxon:(name:!t,preferred_common_name:!t))';
+            const apiUrl = `https://api.inaturalist.org/v2/observations?taxon_id=${taxonId}&swlat=${b.getSouthWest().lat}&swlng=${b.getSouthWest().lng}&nelat=${b.getNorthEast().lat}&nelng=${b.getNorthEast().lng}&per_page=200&fields=${fields}`;
+            try {
+                const response = await fetch(apiUrl), data = await response.json();
+                if (data.results) data.results.forEach(obs => {
+                    if (mappedObsIds.has(obs.id) || !obs.location) return;
+                    const lat = parseFloat(obs.location.split(',')[0]), lng = parseFloat(obs.location.split(',')[1]);
+                    if (!isNaN(lat) && !isNaN(lng) && turf.booleanPointInPolygon(turf.point([lng, lat]), activePolygonFeature)) {
+                        const commonName = obs.taxon?.preferred_common_name || 'Unknown Species';
+                        const latinName = obs.taxon?.name || 'Unknown';
+                        const searchUrl = `https://www.google.com/search?q=${encodeURIComponent(latinName)}`;
+                        const popupHtml = `
+                            <div class="font-sans text-center min-w-[140px] px-1 py-1">
+                                <div class="font-bold text-sm text-emerald-800">${commonName}</div>
+                                <div class="text-xs mt-1.5">
+                                    <a href="#" onclick="openGooglePopup('${searchUrl}'); return false;" class="text-blue-600 hover:text-blue-800 underline italic transition-colors">${latinName}</a>
+                                </div>
+                            </div>`;
+                        const marker = L.marker([lat, lng], { icon: singlePointClusterIcon })
+                            .bindPopup(popupHtml, { autoPan: false })
+                            .addTo(exactPointsLayer);
+                        marker.observationData = { commonName, latinName, searchUrl };
+                        marker.on('mouseover', function() { clearTimeout(popupHoverTimeout); this.openPopup(); });
+                        marker.on('mouseout', function() { popupHoverTimeout = setTimeout(() => this.closePopup(), 200); });
+                        marker.on('click', hideClusterPopup);
+                        mappedObsIds.add(obs.id);
+                    }
+                });
+            } catch (err) { console.error(err); }
         }
 
-        chapterDetailEl.innerHTML = "";
-
-        var header = document.createElement("div");
-        header.className = "chapter-detail-header";
-
-        var titleEl = document.createElement("h2");
-        titleEl.textContent = cfg.title;
-        header.appendChild(titleEl);
-
-        var closeBtn = document.createElement("button");
-        closeBtn.type = "button";
-        closeBtn.className = "chapter-detail-close";
-        closeBtn.textContent = "CLOSE";
-        closeBtn.addEventListener("click", function() {
-          chapterDetailEl.classList.remove("active");
-          thumbnailGridEl.style.display = "grid";
-
-          activeChapterId = null;
-          Object.values(markers).forEach(function(m) { m.closePopup(); });
-
-          if (previousMapView) {
-            map.flyTo(previousMapView.center, previousMapView.zoom, { duration: 1.0 });
-            previousMapView = null;
-          } else {
-            map.flyTo(storyConfig.mapDefaults.center, storyConfig.mapDefaults.zoom, { duration: 1.0 });
-          }
-        });
-        header.appendChild(closeBtn);
-
-        chapterDetailEl.appendChild(header);
-
-        var imgDiv = document.createElement("div");
-        imgDiv.className = "chapter-detail-image";
-        imgDiv.style.backgroundImage = "url('" + cfg.imageUrl + "')";
-        chapterDetailEl.appendChild(imgDiv);
-
-        cfg.paragraphs.forEach(function(text) {
-          var p = document.createElement("p");
-          p.textContent = text;
-          chapterDetailEl.appendChild(p);
+        map.on('moveend', () => {
+            clearTimeout(debounceTimer);
+            if (map.getZoom() >= POINTS_ZOOM_THRESHOLD) {
+                if (map.hasLayer(gridTilesLayer)) map.removeLayer(gridTilesLayer);
+                if (!map.hasLayer(exactPointsLayer)) exactPointsLayer.addTo(map);
+                debounceTimer = setTimeout(fetchPointsForCurrentView, 300);
+            } else {
+                if (map.hasLayer(exactPointsLayer)) map.removeLayer(exactPointsLayer);
+                if (!map.hasLayer(gridTilesLayer)) gridTilesLayer.addTo(map);
+                refreshGridLayer();
+                hideClusterPopup();
+            }
         });
 
-        thumbnailGridEl.style.display = "none";
-        chapterDetailEl.classList.add("active");
-
-        setActiveChapter(chapterId);
-      }
-
-      thumbnailGridEl.addEventListener("mouseover", function(event) {
-        var thumb = event.target.closest(".thumbnail");
-        if (!thumb) return;
-        var chapterId = thumb.getAttribute("data-chapter-id");
-        if (!chapterId) return;
-        hoverChapter(chapterId);
-      });
-
-      thumbnailGridEl.addEventListener("click", function(event) {
-        var thumb = event.target.closest(".thumbnail");
-        if (!thumb) return;
-        var chapterId = thumb.getAttribute("data-chapter-id");
-        if (!chapterId) return;
-        openChapterDetail(chapterId);
-      });
-
-      map.setView(storyConfig.mapDefaults.center, storyConfig.mapDefaults.zoom);
-    }
-
-    window.addEventListener("DOMContentLoaded", function() {
-      initStoryMap();
-      initLeafletApp();
-    });
-  </script>
+        document.querySelectorAll('input[name="taxon"]').forEach(radio => radio.addEventListener('change', e => {
+            taxonId = e.target.value;
+            mappedObsIds.clear();
+            exactPointsLayer.clearLayers();
+            hideClusterPopup();
+            refreshGridLayer();
+            map.fire('moveend');
+        }));
+    </script>
 </body>
 </html>
